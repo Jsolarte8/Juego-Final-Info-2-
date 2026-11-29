@@ -5,6 +5,7 @@
 #include <QColor>
 #include <QPixmap>
 #include <QTimer>
+#include <QJsonObject>
 #include <vector>
 #include <array>
 #include "proyeccion_isometrica.h"
@@ -37,6 +38,7 @@ public:
     void activarTemblor();
     void activarTransicion();
     bool tieneRecursosGraficos() const;
+    std::size_t obtenerCantidadDeDecoraciones() const { return decoracionesDelNivel.size(); }
 protected:
     void paintEvent(QPaintEvent*) override;
 private:
@@ -45,6 +47,10 @@ private:
     static constexpr int intervaloVisualEnMilisegundos=16;
     static constexpr std::size_t capacidadDeDibujo=512;
     static constexpr int cantidadDeVariantesDePared=16;
+    static constexpr std::size_t cantidadDeTexturasDeArquitectura=9;
+    static constexpr std::size_t capacidadDeDecoraciones=32;
+    static constexpr double anclajeVerticalDeParedModular=64.0;
+    static constexpr double anclajeVerticalDeTerrenoElevado=72.0;
     static constexpr double mitad=0.5;
     static constexpr int opacidadMaxima=255;
     static constexpr double escalaDeObjeto=0.65;
@@ -59,6 +65,21 @@ private:
         const QPixmap* texturaElevada=nullptr;
         QPointF anclaje;
     };
+    struct TexturaDeArquitectura {
+        QString clave;
+        QPixmap imagen;
+        QPointF anclaje;
+    };
+    struct DecoracionVisual {
+        CoordenadaCasilla casilla;
+        const TexturaDeArquitectura* textura;
+        double escala;
+    };
+    std::array<TexturaDeArquitectura,cantidadDeTexturasDeArquitectura> texturasDeArquitectura;
+    std::vector<DecoracionVisual> decoracionesDelNivel;
+    QJsonObject configuracionVisual;
+    void precargarArquitectura();
+    void prepararDecoracionesDelNivel(const Mapa& mapa);
     const ControladorDelJuego* controladorObservado=nullptr;
     int nivelActual=0;
     int primeraColumna=0,ultimaColumna=-1,primeraFila=0,ultimaFila=-1;

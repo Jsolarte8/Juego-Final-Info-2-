@@ -69,6 +69,9 @@ int main(int argc,char** argv)
         comprobar(controlador->obtenerEtapaActual()==EtapaDelJuego::TutorialNivelUno,"Inicio desde ventana");
         esperarEventos(60);
         comprobar(vista->isVisible() && !vista->grab().isNull(),"Dibujo de mapa real");
+#ifdef RECURSOS_GRAFICOS_PRESENTES
+        comprobar(vista->obtenerCantidadDeDecoraciones()==9,"Arquitectura del tutorial");
+#endif
         const auto* scooby=controlador->obtenerScooby();
         const double x=scooby->obtenerPosicionX();
         enviarTecla(ventana,QEvent::KeyPress,Qt::Key_D);

@@ -1,6 +1,9 @@
 #include "vista_del_juego.h"
 #include "juego/controlador_del_juego.h"
 #include <QPainter>
+#include <QFile>
+#include <QJsonArray>
+#include <QJsonDocument>
 #include <algorithm>
 #include <cmath>
 
@@ -16,6 +19,8 @@ VistaDelJuego::VistaDelJuego(QWidget* padre):QWidget(padre)
     setFocusPolicy(Qt::NoFocus);
     setAttribute(Qt::WA_OpaquePaintEvent);
     listaDeElementosVisibles.reserve(capacidadDeDibujo);
+    decoracionesDelNivel.reserve(capacidadDeDecoraciones);
+    precargarArquitectura();
     precargarTexturas();
     temporizadorVisual.setInterval(intervaloVisualEnMilisegundos);
     connect(&temporizadorVisual,&QTimer::timeout,this,[this]{
@@ -65,7 +70,9 @@ bool VistaDelJuego::tieneRecursosGraficos() const
     for (std::size_t indice=0;indice<static_cast<std::size_t>(FamiliaDeSprite::Cantidad);++indice)
         if (!animador.tieneAtlas(static_cast<FamiliaDeSprite>(indice))) return false;
     const auto existe=[](const QPixmap& textura){return !textura.isNull();};
-    return existe(suelo) && existe(adoquin) && existe(agua) && existe(pared) && existe(arbusto)
+    return !configuracionVisual.isEmpty()
+        && std::all_of(texturasDeArquitectura.cbegin(),texturasDeArquitectura.cend(),[](const auto& textura){return !textura.imagen.isNull();})
+        && existe(suelo) && existe(adoquin) && existe(agua) && existe(pared) && existe(arbusto)
         && existe(soportePendulo) && existe(canon)
         && std::all_of(paredesModulares.cbegin(),paredesModulares.cend(),existe)
         && std::all_of(texturasDeObjeto.cbegin(),texturasDeObjeto.cend(),existe)
@@ -83,9 +90,11 @@ void VistaDelJuego::cargarNivelVisual(int numeroDeNivel)
 {
     nivelActual=numeroDeNivel;
     cacheDeTerreno.clear();
+    decoracionesDelNivel.clear();
     if (!controladorObservado || !controladorObservado->obtenerMapa() || !controladorObservado->obtenerScooby()) return;
     const auto& mapa=*controladorObservado->obtenerMapa();
     const auto& scooby=*controladorObservado->obtenerScooby();
+    prepararDecoracionesDelNivel(mapa);
     centroFijo=QPointF(scooby.obtenerPosicionX()-3.0,scooby.obtenerPosicionY()-4.0);
     cacheDeTerreno.resize(static_cast<std::size_t>(mapa.obtenerAnchoEnCasillas())*mapa.obtenerAltoEnCasillas());
     const auto esPared=[&mapa](int x,int y){return mapa.esCasillaValida(x,y)&&mapa.obtenerCasilla(x,y).terreno==TipoDeTerreno::ParedSolida;};
@@ -99,7 +108,7 @@ void VistaDelJuego::cargarNivelVisual(int numeroDeNivel)
                     |(static_cast<unsigned int>(esPared(columna,fila-1))<<2)
                     |(static_cast<unsigned int>(esPared(columna,fila+1))<<3);
                 visual.texturaElevada=paredesModulares[mascara].isNull()?&pared:&paredesModulares[mascara];
-                visual.anclaje=QPointF(32.0,72.0);
+                visual.anclaje=QPointF(semiancho,visual.texturaElevada==&pared?anclajeVerticalDeTerrenoElevado:anclajeVerticalDeParedModular);
             } else if (casilla.esArbustoParaOcultarse) {
                 visual.texturaElevada=&arbusto;
                 visual.anclaje=QPointF(32.0,72.0);
@@ -224,6 +233,12 @@ void VistaDelJuego::recolectarYOrdenarElementosVisibles()
             agregarElemento({columna+fila+1.0,proyeccion.proyectar(columna+mitad,fila+mitad),
                 visual.texturaElevada,visual.anclaje,1.0,1.0,visual.texturaElevada==&arbusto?colorArbusto:colorPared});
         }
+    for (const auto& decoracion : decoracionesDelNivel) {
+        const double x=decoracion.casilla.columna+mitad,y=decoracion.casilla.fila+mitad;
+        if (!posicionVisible(x,y)) continue;
+        agregarElemento({x+y,proyeccion.proyectar(x,y),&decoracion.textura->imagen,
+            decoracion.textura->anclaje,decoracion.escala,1.0,colorPared});
+    }
     const QPointF anclajePersonaje(AnimadorDeSprites::anclajeX,AnimadorDeSprites::anclajeY);
     const auto& scooby=*controladorObservado->obtenerScooby();
     const auto& cuadroScooby=animador.obtenerCuadroActualDeScooby(scooby.obtenerDireccionMirada(),scooby.obtenerEstaCaminando(),
@@ -340,4 +355,48 @@ void VistaDelJuego::paintEvent(QPaintEvent*)
         controladorObservado->obtenerReloj().obtenerFactorDeOscuridad(),controladorObservado->obtenerNieblaActiva());
     const double oscuridad=efectos.obtenerOscurecimiento();
     if (oscuridad>0.0) pintor.fillRect(rect(),QColor(0,0,0,qRound(oscuridad*opacidadMaxima)));
+}
+
+void VistaDelJuego::precargarArquitectura()
+{
+    const QString raiz=QStringLiteral(":/recursos_estaticos/");
+    const QString carpeta=raiz+QStringLiteral("imagenes/arquitectura/");
+    QFile archivo(carpeta+QStringLiteral("anclajes.json"));
+    if (!archivo.open(QIODevice::ReadOnly)) return;
+    const auto anclajes=QJsonDocument::fromJson(archivo.readAll()).object();
+    const std::array<QString,cantidadDeTexturasDeArquitectura> claves{
+        QStringLiteral("iglesia"),QStringLiteral("garita"),QStringLiteral("compuerta_cerrada"),
+        QStringLiteral("compuerta_abierta"),QStringLiteral("fuente"),QStringLiteral("pozo"),
+        QStringLiteral("escalinata"),QStringLiteral("arbol"),QStringLiteral("farol")};
+    for (std::size_t indice=0;indice<claves.size();++indice) {
+        const auto datos=anclajes.value(claves[indice]).toObject();
+        auto& textura=texturasDeArquitectura[indice];
+        textura.clave=claves[indice];
+        const QString nombre=datos.value(QStringLiteral("archivo")).toString();
+        if (nombre!=claves[indice]+QStringLiteral(".png")) continue;
+        textura.imagen.load(carpeta+nombre);
+        const auto anclaje=datos.value(QStringLiteral("anclaje_inferior_provisional")).toObject();
+        textura.anclaje=QPointF(anclaje.value(QStringLiteral("x")).toDouble(),anclaje.value(QStringLiteral("y")).toDouble());
+    }
+    QFile configuracion(raiz+QStringLiteral("mapas/configuracion_visual.json"));
+    if (configuracion.open(QIODevice::ReadOnly))
+        configuracionVisual=QJsonDocument::fromJson(configuracion.readAll()).object();
+}
+
+void VistaDelJuego::prepararDecoracionesDelNivel(const Mapa& mapa)
+{
+    const auto entradas=configuracionVisual.value(nivelActual==1?QStringLiteral("decoracion_nivel1"):
+        QStringLiteral("decoracion_nivel2")).toArray();
+    for (const auto& valor : entradas) {
+        const auto entrada=valor.toArray();
+        if (entrada.size()!=4 || decoracionesDelNivel.size()>=capacidadDeDecoraciones) continue;
+        const QString clave=entrada.at(0).toString();
+        const CoordenadaCasilla casilla{entrada.at(1).toInt(-1),entrada.at(2).toInt(-1)};
+        const double escala=entrada.at(3).toDouble();
+        if (!mapa.esCasillaValida(casilla.columna,casilla.fila) || !std::isfinite(escala) || escala<=0.0) continue;
+        const auto textura=std::find_if(texturasDeArquitectura.cbegin(),texturasDeArquitectura.cend(),
+            [&clave](const auto& candidata){return candidata.clave==clave;});
+        if (textura!=texturasDeArquitectura.cend() && !textura->imagen.isNull())
+            decoracionesDelNivel.push_back({casilla,&*textura,escala});
+    }
 }
