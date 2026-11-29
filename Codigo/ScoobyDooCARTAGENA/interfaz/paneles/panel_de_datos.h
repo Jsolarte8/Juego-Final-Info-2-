@@ -22,6 +22,16 @@ public:
     explicit PanelDeDatos(QWidget* padre = nullptr);
     void actualizarDatosEnPantalla(const DatosVisualesDePartida& datos);
 private:
+    static constexpr int segundosPorMinuto = 60;
+    static constexpr int porcentajeMaximo = 100;
+    static constexpr int umbralDeAlerta = 20;
+    static constexpr int intervaloDeParpadeo = 450;
+    static constexpr int anchoMinimoDeBarra = 105;
+    static constexpr int longitudDeSegundos = 2;
+    static constexpr int baseDecimal = 10;
+
+    DatosVisualesDePartida ultimosDatosMostrados;
+    bool datosInicializados = false;
     QLabel* tiempo;
     QLabel* gemas;
     QLabel* oportunidades;

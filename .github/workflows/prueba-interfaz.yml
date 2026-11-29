@@ -1,7 +1,7 @@
 name: Prueba de interfaz Qt
 on:
   push:
-    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido]
+    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
       - name: Instalar Qt
         run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-multimedia-dev
       - name: Configurar
-        run: cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Release
       - name: Compilar
         run: cmake --build "${{ runner.temp }}/compilacion" --parallel 2
       - name: Comprobar arranque sin pantalla

@@ -5,20 +5,6 @@
 #include <QVBoxLayout>
 #include <algorithm>
 
-namespace {
-constexpr int segundosPorMinuto = 60;
-constexpr int porcentajeMaximo = 100;
-constexpr int umbralDeAlerta = 20;
-constexpr int intervaloDeParpadeo = 450;
-constexpr int anchoMinimoDeBarra = 105;
-constexpr int longitudDeSegundos = 2;
-
-void cambiarTexto(QLabel* etiqueta, const QString& texto)
-{
-    if (etiqueta->text() != texto) etiqueta->setText(texto);
-}
-}
-
 PanelDeDatos::PanelDeDatos(QWidget* padre)
     : QWidget(padre), tiempo(new QLabel(this)), gemas(new QLabel(this)),
       oportunidades(new QLabel(this)), semilla(new QLabel(this)),
@@ -50,13 +36,22 @@ PanelDeDatos::PanelDeDatos(QWidget* padre)
 void PanelDeDatos::actualizarDatosEnPantalla(const DatosVisualesDePartida& datos)
 {
     const int segundos = std::max(0, datos.segundosRestantes);
-    cambiarTexto(tiempo, QStringLiteral("%1 %2:%3")
+    if (!datosInicializados || segundos != ultimosDatosMostrados.segundosRestantes
+        || datos.esDeNoche != ultimosDatosMostrados.esDeNoche) {
+        tiempo->setText(QStringLiteral("%1 %2:%3")
                  .arg(datos.esDeNoche ? QStringLiteral("Noche") : QStringLiteral("Día"))
                  .arg(segundos / segundosPorMinuto)
-                 .arg(segundos % segundosPorMinuto, longitudDeSegundos, 10, QLatin1Char('0')));
-    cambiarTexto(gemas, QStringLiteral("Gemas: %1").arg(datos.gemas));
-    cambiarTexto(oportunidades, QStringLiteral("Acusaciones: %1").arg(datos.oportunidades));
-    cambiarTexto(semilla, QStringLiteral("JUEGO #%1").arg(datos.semilla));
+                 .arg(segundos % segundosPorMinuto, longitudDeSegundos, baseDecimal, QLatin1Char('0')));
+    }
+    if (!datosInicializados || datos.gemas != ultimosDatosMostrados.gemas)
+        gemas->setText(QStringLiteral("Gemas: %1").arg(datos.gemas));
+    if (!datosInicializados || datos.oportunidades != ultimosDatosMostrados.oportunidades)
+        oportunidades->setText(QStringLiteral("Acusaciones: %1").arg(datos.oportunidades));
+    if (!datosInicializados || datos.semilla != ultimosDatosMostrados.semilla)
+        semilla->setText(QStringLiteral("JUEGO #%1").arg(datos.semilla));
+    ultimosDatosMostrados = datos;
+    ultimosDatosMostrados.segundosRestantes = segundos;
+    datosInicializados = true;
     const int maximo = std::max(1, datos.provisionesMaximas);
     if (provisiones->maximum() != maximo) provisiones->setMaximum(maximo);
     const int cantidad = std::clamp(datos.provisiones, 0, maximo);
