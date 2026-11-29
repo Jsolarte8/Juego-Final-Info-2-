@@ -26,6 +26,11 @@ add_executable(ScoobyCartagena
     ${RECURSOS_COMPILADOS}
 )
 
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/recursos_estaticos/recursos_graficos.qrc")
+    qt_add_resources(RECURSOS_GRAFICOS_COMPILADOS recursos_estaticos/recursos_graficos.qrc)
+    target_sources(ScoobyCartagena PRIVATE ${RECURSOS_GRAFICOS_COMPILADOS})
+endif()
+
 target_link_libraries(ScoobyCartagena PRIVATE Qt6::Widgets Qt6::Multimedia)
 
 include(GNUInstallDirs)
