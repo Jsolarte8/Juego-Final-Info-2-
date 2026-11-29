@@ -171,6 +171,8 @@ void ControladorDelJuego::cargarNivel(int numeroDeNivel)
     cambiarEtapa(etapaAntesDeLaPausa);
     emit alCargarNivel(numeroDeNivel);
     aplicarEfectosDeMision(casoActivo->iniciarMisiones());
+    if (const auto* mision=casoActivo->obtenerMisionActual())
+        emit alAnotarEnLibreta(QStringLiteral("Objetivo: ")+mision->obtenerTituloParaLaLibreta(),false);
     publicarRecursosSiCambiaron(true);
     cronometroDeCuadros.start();
     relojDeCuadros.start();
@@ -376,8 +378,11 @@ void ControladorDelJuego::actualizarCuadro(double segundosTranscurridos)
         interlocutor?interlocutor->obtenerNumeroDeSerie():-1,segundos,radio};
     const int pasoAnterior=casoActivo->obtenerPasoActualDeUbicacion();
     aplicarEfectosDeMision(casoActivo->evaluarProgresoDeMisionesEnCuadro(situacion));
-    if (pasoAnterior!=casoActivo->obtenerPasoActualDeUbicacion())
+    if (pasoAnterior!=casoActivo->obtenerPasoActualDeUbicacion()) {
         emit alOcurrirEventoVisual(TipoDeEventoVisual::MisionCompletada,0);
+        if (const auto* mision=casoActivo->obtenerMisionActual())
+            emit alAnotarEnLibreta(QStringLiteral("Objetivo: ")+mision->obtenerTituloParaLaLibreta(),false);
+    }
     if (casoActivo->estaTutorialCompleto()) {
         pasarDelNivelUnoAlNivelDos();
         return;

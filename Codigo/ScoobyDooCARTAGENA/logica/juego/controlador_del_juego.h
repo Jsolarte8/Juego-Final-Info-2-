@@ -8,6 +8,7 @@
 #include <QString>
 #include <array>
 #include <memory>
+#include <exception>
 #include <vector>
 #include "juego/etapa_del_juego.h"
 #include "juego/teclado.h"
@@ -55,7 +56,6 @@ public:
     static constexpr double distanciaMaximaDeImpacto = 7.0;
     static constexpr double segundosDeAlertaPorPista = 5.0;
     static constexpr double segundosDeBloqueoDePasillo = 12.0;
-    static constexpr double segundosDeErrorDeAcertijo = 15.0;
     static constexpr double escalaDeAlientoParaAviso = 100.0;
     static constexpr std::size_t capacidadInicialDeObjetos = 64;
     static constexpr std::size_t capacidadInicialDePersonajes = 20;
