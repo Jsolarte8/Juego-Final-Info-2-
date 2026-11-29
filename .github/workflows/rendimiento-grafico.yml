@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - pruebas-rendimiento
+      - candidato-entrega
   workflow_dispatch:
 permissions:
   contents: read

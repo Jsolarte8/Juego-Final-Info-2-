@@ -1,7 +1,7 @@
 name: Prueba de interfaz Qt
 on:
   push:
-    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion, integracion-final, entrega-windows]
+    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion, integracion-final, entrega-windows, validacion-entrega, candidato-entrega, principal]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
           set -e
           test "$resultado" -eq 124
       - name: Probar partida real y controles Qt
-        if: github.ref_name == 'integracion-final' || github.ref_name == 'entrega-windows'
+        if: github.ref_name == 'integracion-final' || github.ref_name == 'entrega-windows' || github.ref_name == 'validacion-entrega' || github.ref_name == 'candidato-entrega' || github.ref_name == 'principal'
         run: |
           cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Release -DPRUEBAS_DE_INTERFAZ=ON
           cmake --build "${{ runner.temp }}/compilacion" --target PruebasInterfaz --parallel 2
