@@ -1,7 +1,7 @@
 name: Prueba de interfaz Qt
 on:
   push:
-    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion]
+    branches: [interfaz-base, interfaz-escena, interfaz-paneles, interfaz-menus, interfaz-sonido, interfaz-optimizacion, integracion-final]
   workflow_dispatch:
 permissions:
   contents: read
