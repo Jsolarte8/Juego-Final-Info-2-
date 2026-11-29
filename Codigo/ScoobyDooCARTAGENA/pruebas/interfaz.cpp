@@ -50,6 +50,21 @@ int main(int argc,char** argv)
             if (auto* candidata=dynamic_cast<LibretaDelInvestigador*>(componente)) libreta=candidata;
         }
         comprobar(vista && libreta,"Escena y libreta");
+#ifdef RECURSOS_GRAFICOS_PRESENTES
+        comprobar(vista->tieneRecursosGraficos(),"Recursos graficos definitivos completos");
+        AnimadorDeSprites animador;
+        animador.precargarYRecortarHojasDeSprites();
+        for (std::size_t indice=0;indice<static_cast<std::size_t>(FamiliaDeSprite::Cantidad);++indice)
+            comprobar(animador.tieneAtlas(static_cast<FamiliaDeSprite>(indice)),"Atlas presente");
+        for (const auto direccion : {DireccionMirada::Norte,DireccionMirada::Sur,DireccionMirada::Este,DireccionMirada::Oeste})
+            for (int cuadro=0;cuadro<3;++cuadro) {
+                const auto& pixmap=animador.obtenerCuadroActualDeScooby(direccion,true,false,0.12*cuadro+0.01);
+                comprobar(pixmap.width()==96 && pixmap.height()==96 && pixmap.hasAlphaChannel(),"Cuadro de Scooby");
+            }
+#else
+        comprobar(!vista->tieneRecursosGraficos(),"Modo provisional sin imagenes");
+        std::cout<<"ATENCION: prueba de interfaz sin recursos graficos definitivos.\n";
+#endif
         controlador->iniciarPartida(1,NivelDeDificultad::Medio,12345);
         comprobar(controlador->obtenerEtapaActual()==EtapaDelJuego::TutorialNivelUno,"Inicio desde ventana");
         esperarEventos(60);
