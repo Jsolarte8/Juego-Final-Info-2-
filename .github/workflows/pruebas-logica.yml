@@ -58,3 +58,9 @@ jobs:
             g++ -std=c++17 -O2 -Wall -Wextra -Ilogica pruebas/controlador.cpp /tmp/moc_controlador.cpp /tmp/recursos_controlador.cpp $(find logica -name '*.cpp' -type f | sort) $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_controlador
             /tmp/pruebas_controlador
           fi
+      - name: Validar reutilizacion de memoria de A estrella
+        run: |
+          if test -f pruebas/mapa_eficiencia.cpp; then
+            g++ -std=c++17 -O2 -Wall -Wextra -pedantic -Ilogica pruebas/mapa_eficiencia.cpp logica/mapa/mapa.cpp logica/herramientas/calculos_espaciales.cpp $(pkg-config --cflags --libs Qt6Core) -o /tmp/pruebas_mapa_eficiencia
+            /tmp/pruebas_mapa_eficiencia
+          fi

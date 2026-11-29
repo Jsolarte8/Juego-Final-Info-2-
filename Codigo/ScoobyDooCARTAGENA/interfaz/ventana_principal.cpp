@@ -102,7 +102,15 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     selector->habilitarInicioDePartida(true);
     configurarConexionesEntreLogicaEInterfaz();
     mostrarPerfil();
+    interfazInicializada=true;
     cambiarPantallaActiva(EtapaDelJuego::MenuPrincipal);
+}
+
+VentanaPrincipal::~VentanaPrincipal()
+{
+    interfazInicializada=false;
+    vista->establecerActividad(false);
+    vista->establecerControlador(nullptr);
 }
 
 void VentanaPrincipal::configurarConexionesEntreLogicaEInterfaz()
@@ -333,6 +341,7 @@ void VentanaPrincipal::limpiarTeclas()
 
 bool VentanaPrincipal::event(QEvent* evento)
 {
+    if (!interfazInicializada) return QMainWindow::event(evento);
     if (evento->type()==QEvent::WindowDeactivate) limpiarTeclas();
     if (evento->type()==QEvent::KeyPress && esPantallaDePartida()) {
         auto* tecla=static_cast<QKeyEvent*>(evento);
