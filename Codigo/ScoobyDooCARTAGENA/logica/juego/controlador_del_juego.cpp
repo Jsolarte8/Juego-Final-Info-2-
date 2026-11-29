@@ -161,7 +161,7 @@ void ControladorDelJuego::cargarNivel(int numeroDeNivel)
         trampa = std::make_unique<Trampa>(centro.columna+centroDeCasilla,centro.fila+centroDeCasilla);
     }
     recursos.reiniciar(parametros,tutorial);
-    relojDiaNoche.reiniciar(parametros.segundosIniciales,parametros.segundosDelDia,tutorial?0.0:parametros.segundosDelNoche);
+    relojDiaNoche.reiniciar(parametros.segundosIniciales,parametros.segundosDelDia,tutorial?0.0:parametros.segundosDeLaNoche);
     ultimaFaseNocturna = false;
     segundosParaElProximoComodin = azar.generarDecimalEnRango(intervaloMinimoDeComodin,intervaloMaximoDeComodin);
     segundosParaElProximoDisparoDeCanon = parametros.segundosEntreDisparosDeCanon;
