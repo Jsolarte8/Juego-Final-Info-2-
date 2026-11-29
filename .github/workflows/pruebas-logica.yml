@@ -9,6 +9,8 @@ on:
       - contenido-del-juego
       - logica-juego
       - integracion-final
+      - validacion-entrega
+      - entrega-windows
   workflow_dispatch:
 jobs:
   fundamentos:
