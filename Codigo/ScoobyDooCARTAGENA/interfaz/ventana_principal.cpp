@@ -81,8 +81,11 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     connect(botonLibreta,&QPushButton::clicked,this,&VentanaPrincipal::abrirLibreta);
     connect(botonPausa,&QPushButton::clicked,this,&VentanaPrincipal::alternarPausa);
     connect(botonMenu,&QPushButton::clicked,this,[this]{
+        const bool estabaJugando=etapaEsJugable();
+        if (estabaJugando) controlador->pausarPartida();
         if (QMessageBox::question(this,QStringLiteral("Salir del caso"),QStringLiteral("¿Abandonar esta partida?"),
             QMessageBox::Yes|QMessageBox::No,QMessageBox::No)==QMessageBox::Yes) controlador->regresarAlMenu();
+        else if (estabaJugando) controlador->reanudarPartida();
     });
     connect(volumen,&QSlider::valueChanged,this,[this](int valor){
         const double normalizado=static_cast<double>(valor)/porcentajeMaximo;
@@ -331,7 +334,7 @@ void VentanaPrincipal::limpiarTeclas()
 bool VentanaPrincipal::event(QEvent* evento)
 {
     if (evento->type()==QEvent::WindowDeactivate) limpiarTeclas();
-    if (esPantallaDePartida() && evento->type()==QEvent::KeyPress) {
+    if (evento->type()==QEvent::KeyPress && esPantallaDePartida()) {
         auto* tecla=static_cast<QKeyEvent*>(evento);
         if (tecla->key()==Qt::Key_Tab) {
             if (!tecla->isAutoRepeat()) abrirLibreta();

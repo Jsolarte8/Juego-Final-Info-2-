@@ -38,3 +38,12 @@ install(TARGETS ScoobyCartagena
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
 )
+
+option(PRUEBAS_DE_INTERFAZ "Compilar pruebas integradas de GUI" OFF)
+if(PRUEBAS_DE_INTERFAZ)
+    enable_testing()
+    add_executable(PruebasInterfaz pruebas/interfaz.cpp ${FUENTES_LOGICA} ${FUENTES_INTERFAZ} ${RECURSOS_COMPILADOS} ${RECURSOS_GRAFICOS_COMPILADOS})
+    target_link_libraries(PruebasInterfaz PRIVATE Qt6::Widgets Qt6::Multimedia)
+    add_test(NAME interfaz_real COMMAND PruebasInterfaz)
+    set_tests_properties(interfaz_real PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 20)
+endif()
