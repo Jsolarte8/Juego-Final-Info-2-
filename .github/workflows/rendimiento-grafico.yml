@@ -4,6 +4,7 @@ on:
     branches:
       - pruebas-rendimiento
       - candidato-entrega
+      - guia-jugador
   workflow_dispatch:
 permissions:
   contents: read

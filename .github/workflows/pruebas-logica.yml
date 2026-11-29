@@ -11,6 +11,7 @@ on:
       - integracion-final
       - validacion-entrega
       - candidato-entrega
+      - guia-jugador
       - principal
       - entrega-windows
   workflow_dispatch:

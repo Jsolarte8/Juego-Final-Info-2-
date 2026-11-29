@@ -4,6 +4,7 @@ on:
     branches:
       - entrega-windows
       - candidato-entrega
+      - guia-jugador
       - principal
   workflow_dispatch:
 permissions:
