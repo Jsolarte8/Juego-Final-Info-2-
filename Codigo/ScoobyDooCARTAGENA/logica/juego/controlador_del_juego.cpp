@@ -30,6 +30,7 @@ ControladorDelJuego::ControladorDelJuego(QObject* padre) : QObject(padre)
     personajes.reserve(capacidadInicialDePersonajes);
     objetos.reserve(capacidadInicialDeObjetos);
     gestorDeGuardado.cargarPerfilDesdeDisco(perfil);
+    cargarBancos();
 }
 
 bool ControladorDelJuego::etapaPermiteSimular() const
