@@ -7,6 +7,7 @@
 #include "menus/selector_de_nivel_y_dificultad.h"
 #include "menus/galeria_de_villanos.h"
 #include "menus/pantalla_de_fin.h"
+#include "sonido/gestor_de_sonido.h"
 
 #include <QCloseEvent>
 #include <QEvent>
@@ -36,6 +37,7 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     resize(anchoInicialDeVentana, altoInicialDeVentana);
     setMinimumSize(anchoMinimoDeVentana, altoMinimoDeVentana);
     setCentralWidget(pantallas);
+    auto* gestorDeSonido = new GestorDeSonido(this);
 
     auto* pantallaInicial = new QWidget(pantallas);
     auto* distribucion = new QVBoxLayout(pantallaInicial);
@@ -111,6 +113,16 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     controles->addWidget(botonAcertijo);
     controles->addWidget(botonNoche);
     controles->addWidget(botonTemblor);
+    auto* botonSilencio = new QPushButton(QStringLiteral("Silenciar"), pantallaInicial);
+    botonSilencio->setCheckable(true);
+    controles->addWidget(botonSilencio);
+    connect(botonSilencio, &QPushButton::toggled, gestorDeSonido, &GestorDeSonido::establecerSilencio);
+    connect(botonTemblor, &QPushButton::clicked, gestorDeSonido, [gestorDeSonido] {
+        gestorDeSonido->reproducirEfectoPuntual(QStringLiteral("explosion_canon"));
+    });
+    connect(botonAcertijo, &QPushButton::clicked, gestorDeSonido, [gestorDeSonido] {
+        gestorDeSonido->reproducirEfectoPuntual(QStringLiteral("redoble_acusacion"));
+    });
     auto* botonSalir = new QPushButton(QStringLiteral("Salir"), pantallaInicial);
     distribucion->addWidget(titulo);
     distribucion->addWidget(descripcion);
@@ -155,7 +167,13 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     connect(botonSalir, &QPushButton::clicked, this, [this, indiceMenu] {
         cambiarPantallaActiva(indiceMenu);
     });
+    connect(pantallas, &QStackedWidget::currentChanged, gestorDeSonido,
+        [gestorDeSonido, indiceDemostracion](int indice) {
+            gestorDeSonido->cambiarMusica(indice == indiceDemostracion
+                ? QStringLiteral("exploracion") : QStringLiteral("menu"));
+        });
     cambiarPantallaActiva(indiceMenu);
+    gestorDeSonido->cambiarMusica(QStringLiteral("menu"));
 }
 
 int VentanaPrincipal::agregarPantalla(QWidget* pantalla)
