@@ -3,6 +3,10 @@
 #include "paneles/panel_de_datos.h"
 #include "paneles/libreta_del_investigador.h"
 #include "paneles/cuadro_de_dialogo.h"
+#include "menus/menu_principal.h"
+#include "menus/selector_de_nivel_y_dificultad.h"
+#include "menus/galeria_de_villanos.h"
+#include "menus/pantalla_de_fin.h"
 
 #include <QCloseEvent>
 #include <QEvent>
@@ -115,7 +119,43 @@ VentanaPrincipal::VentanaPrincipal(QWidget* padre)
     distribucion->addLayout(controles);
     distribucion->addWidget(botonSalir);
     connect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
-    agregarPantalla(pantallaInicial);
+    auto* menu = new MenuPrincipal(pantallas);
+    auto* selector = new SelectorDeNivelYDificultad(pantallas);
+    auto* galeria = new GaleriaDeVillanos(pantallas);
+    auto* pantallaDeFin = new PantallaDeFin(pantallas);
+    const int indiceMenu = agregarPantalla(menu);
+    const int indiceSelector = agregarPantalla(selector);
+    const int indiceGaleria = agregarPantalla(galeria);
+    agregarPantalla(pantallaDeFin);
+    const int indiceDemostracion = agregarPantalla(pantallaInicial);
+    connect(menu, &MenuPrincipal::alPulsarBotonJugar, this, [this, indiceSelector] {
+        cambiarPantallaActiva(indiceSelector);
+    });
+    connect(menu, &MenuPrincipal::alSolicitarGaleria, this, [this, indiceGaleria] {
+        cambiarPantallaActiva(indiceGaleria);
+    });
+    connect(menu, &MenuPrincipal::alSolicitarSalida, this, &QWidget::close);
+    connect(selector, &SelectorDeNivelYDificultad::alSolicitarVolver, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    connect(selector, &SelectorDeNivelYDificultad::alSolicitarDemostracion, this, [this, indiceDemostracion] {
+        cambiarPantallaActiva(indiceDemostracion);
+    });
+    connect(galeria, &GaleriaDeVillanos::alSolicitarVolver, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    connect(pantallaDeFin, &PantallaDeFin::alSolicitarReintentar, this, [this, indiceSelector] {
+        cambiarPantallaActiva(indiceSelector);
+    });
+    connect(pantallaDeFin, &PantallaDeFin::alSolicitarVolverAlMenu, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    botonSalir->setText(QStringLiteral("Volver al menú"));
+    disconnect(botonSalir, &QPushButton::clicked, this, &QWidget::close);
+    connect(botonSalir, &QPushButton::clicked, this, [this, indiceMenu] {
+        cambiarPantallaActiva(indiceMenu);
+    });
+    cambiarPantallaActiva(indiceMenu);
 }
 
 int VentanaPrincipal::agregarPantalla(QWidget* pantalla)
