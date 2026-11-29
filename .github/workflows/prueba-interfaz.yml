@@ -24,3 +24,9 @@ jobs:
           resultado=$?
           set -e
           test "$resultado" -eq 124
+      - name: Probar partida real y controles Qt
+        if: github.ref_name == 'integracion-final'
+        run: |
+          cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion" -DCMAKE_BUILD_TYPE=Release -DPRUEBAS_DE_INTERFAZ=ON
+          cmake --build "${{ runner.temp }}/compilacion" --target PruebasInterfaz --parallel 2
+          ctest --test-dir "${{ runner.temp }}/compilacion" --output-on-failure

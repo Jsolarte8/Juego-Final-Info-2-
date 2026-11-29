@@ -26,6 +26,7 @@ class VentanaPrincipal final : public QMainWindow {
     Q_OBJECT
 public:
     explicit VentanaPrincipal(QWidget* padre=nullptr);
+    ~VentanaPrincipal() override;
     void cambiarPantallaActiva(EtapaDelJuego etapa);
 protected:
     bool event(QEvent* evento) override;
@@ -37,6 +38,7 @@ private:
     static constexpr int altoDeVentana=640;
     static constexpr int cantidadDeDificultades=4;
     static constexpr int porcentajeMaximo=100;
+    bool interfazInicializada=false;
     ControladorDelJuego* controlador;
     QStackedWidget* pantallas;
     MenuPrincipal* menu;

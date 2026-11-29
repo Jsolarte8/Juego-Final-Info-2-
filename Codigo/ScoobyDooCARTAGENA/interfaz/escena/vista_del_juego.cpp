@@ -62,7 +62,16 @@ void VistaDelJuego::precargarTexturas()
 
 bool VistaDelJuego::tieneRecursosGraficos() const
 {
-    return !suelo.isNull() && animador.tieneAtlas(FamiliaDeSprite::Scooby);
+    for (std::size_t indice=0;indice<static_cast<std::size_t>(FamiliaDeSprite::Cantidad);++indice)
+        if (!animador.tieneAtlas(static_cast<FamiliaDeSprite>(indice))) return false;
+    const auto existe=[](const QPixmap& textura){return !textura.isNull();};
+    return existe(suelo) && existe(adoquin) && existe(agua) && existe(pared) && existe(arbusto)
+        && existe(soportePendulo) && existe(canon)
+        && std::all_of(paredesModulares.cbegin(),paredesModulares.cend(),existe)
+        && std::all_of(texturasDeObjeto.cbegin(),texturasDeObjeto.cend(),existe)
+        && std::all_of(texturasDeEvidencia.cbegin(),texturasDeEvidencia.cend(),existe)
+        && std::all_of(iconosDeEstado.cbegin()+1,iconosDeEstado.cend(),existe)
+        && std::all_of(trampasActivadas.cbegin(),trampasActivadas.cend(),existe);
 }
 
 void VistaDelJuego::establecerControlador(const ControladorDelJuego* controlador)
@@ -90,7 +99,7 @@ void VistaDelJuego::cargarNivelVisual(int numeroDeNivel)
                     |(static_cast<unsigned int>(esPared(columna,fila-1))<<2)
                     |(static_cast<unsigned int>(esPared(columna,fila+1))<<3);
                 visual.texturaElevada=paredesModulares[mascara].isNull()?&pared:&paredesModulares[mascara];
-                visual.anclaje=QPointF(32.0,visual.texturaElevada==&pared?72.0:64.0);
+                visual.anclaje=QPointF(32.0,72.0);
             } else if (casilla.esArbustoParaOcultarse) {
                 visual.texturaElevada=&arbusto;
                 visual.anclaje=QPointF(32.0,72.0);
