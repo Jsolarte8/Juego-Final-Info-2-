@@ -1,0 +1,52 @@
+name: Importar graficos aprobados
+on:
+  push:
+    branches:
+      - integracion-final
+    paths:
+      - Recursos_graficos_integracion_final.zip
+      - Codigo/ScoobyDooCARTAGENA/utilidades/importar_recursos_graficos.py
+      - .github/workflows/importar-graficos.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: importar-graficos-integracion-final
+  cancel-in-progress: false
+jobs:
+  importar:
+    if: github.ref == 'refs/heads/integracion-final'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Localizar paquete
+        id: paquete
+        run: |
+          if test -f Recursos_graficos_integracion_final.zip; then
+            echo "presente=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "presente=false" >> "$GITHUB_OUTPUT"
+            echo "Aun no se ha subido el ZIP aprobado."
+          fi
+      - name: Verificar e importar
+        if: steps.paquete.outputs.presente == 'true'
+        run: |
+          python3 Codigo/ScoobyDooCARTAGENA/utilidades/importar_recursos_graficos.py Recursos_graficos_integracion_final.zip
+      - name: Instalar Qt
+        if: steps.paquete.outputs.presente == 'true'
+        run: sudo apt-get update && sudo apt-get install -y qt6-base-dev qt6-multimedia-dev
+      - name: Compilar con graficos obligatorios
+        if: steps.paquete.outputs.presente == 'true'
+        run: |
+          cmake -S Codigo/ScoobyDooCARTAGENA -B "${{ runner.temp }}/compilacion-grafica" -DEXIGIR_RECURSOS_GRAFICOS=ON -DPRUEBAS_DE_INTERFAZ=ON -DCMAKE_BUILD_TYPE=Release
+          cmake --build "${{ runner.temp }}/compilacion-grafica" --parallel 2
+          ctest --test-dir "${{ runner.temp }}/compilacion-grafica" --output-on-failure
+      - name: Registrar solamente los recursos verificados
+        if: steps.paquete.outputs.presente == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Codigo/ScoobyDooCARTAGENA/recursos_estaticos/imagenes Codigo/ScoobyDooCARTAGENA/recursos_estaticos/mapas/configuracion_visual.json Codigo/ScoobyDooCARTAGENA/recursos_estaticos/recursos_graficos.qrc
+          git rm -- Recursos_graficos_integracion_final.zip
+          git commit -m "Incorporar recursos graficos aprobados y verificados"
+          git push origin HEAD:refs/heads/integracion-final

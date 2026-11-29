@@ -15,3 +15,7 @@ Desde la raiz del repositorio, en la rama integracion-final:
     py Codigo/ScoobyDooCARTAGENA/utilidades/importar_recursos_graficos.py "ruta/al/Recursos_graficos_integracion_final.zip"
 
 El importador verifica SHA-256, manifiesto, dimensiones, anclajes y cantidad de cuadros, y rechaza sobrescribir recursos distintos. Requiere Python 3.9 o posterior. Solo incorpora las imagenes y su QRC separado; no altera mapas, bancos ni audio. Para la entrega definitiva, configurar CMake con -DEXIGIR_RECURSOS_GRAFICOS=ON -DCMAKE_BUILD_TYPE=Release. La prueba de interfaz comprueba que se carguen los nueve atlas y las texturas de la escena cuando el QRC grafico este presente.
+
+## Importacion desde GitHub sin instalar Python
+
+En la rama integracion-final, subir el archivo Recursos_graficos_integracion_final.zip sin descomprimirlo y con ese nombre en la raiz del repositorio. El workflow Importar graficos aprobados valida la huella y los recursos, compila en Release con graficos obligatorios, ejecuta las pruebas de interfaz y, solo si todo sale bien, registra las imagenes y el QRC en la misma rama y retira el ZIP del arbol de trabajo. No modifica principal. Si falla, conserva el ZIP para diagnosticar el fallo. No requiere claves personales.

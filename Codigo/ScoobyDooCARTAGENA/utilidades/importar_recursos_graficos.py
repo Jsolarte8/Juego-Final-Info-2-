@@ -29,7 +29,7 @@ def importar(ruta, destino, verificar):
             validar(nombre is not None, "Ruta vacia.")
             relativa = PurePosixPath(nombre)
             validar(not relativa.is_absolute() and ".." not in relativa.parts
-                    and relativa.parts[0] == "imagenes", "Ruta de recurso invalida.")
+                    and (relativa.parts[0] == "imagenes" or relativa == PurePosixPath("mapas/configuracion_visual.json")), "Ruta de recurso invalida.")
             archivos[relativa] = archivo.read(PREFIJO + nombre)
         cuadros = 0
         for nombre in NOMBRES_DE_ATLAS:
